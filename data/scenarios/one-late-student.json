@@ -1,0 +1,21 @@
+{
+  "id": "one-late-student",
+  "label": "One late student",
+  "description": "Eleven students check in on time and one student arrives late enough to be marked late automatically.",
+  "session_name": "Алматы • 9A Chemistry",
+  "classroom_label": "Almaty School Demo • Room 207",
+  "duration_minutes": 40,
+  "replay_seconds_per_minute": 1.5,
+  "attendance_events": [
+    {"minute": 1, "student_id": "9A-001"}, {"minute": 2, "student_id": "9A-002"}, {"minute": 2, "student_id": "9A-003"}, {"minute": 3, "student_id": "9A-004"},
+    {"minute": 3, "student_id": "9A-005"}, {"minute": 4, "student_id": "9A-006"}, {"minute": 4, "student_id": "9A-007"}, {"minute": 5, "student_id": "9A-008"},
+    {"minute": 5, "student_id": "9A-009"}, {"minute": 6, "student_id": "9A-011"}, {"minute": 6, "student_id": "9A-012"}, {"minute": 17, "student_id": "9A-010"}
+  ],
+  "environment": [
+    {"minute": 0, "temperature_c": 22.0, "humidity_pct": 40, "air_quality_index": 29}, {"minute": 5, "temperature_c": 22.4, "humidity_pct": 41, "air_quality_index": 31},
+    {"minute": 10, "temperature_c": 22.5, "humidity_pct": 42, "air_quality_index": 34}, {"minute": 15, "temperature_c": 22.7, "humidity_pct": 42, "air_quality_index": 36},
+    {"minute": 20, "temperature_c": 22.8, "humidity_pct": 43, "air_quality_index": 37}, {"minute": 25, "temperature_c": 22.7, "humidity_pct": 43, "air_quality_index": 38},
+    {"minute": 30, "temperature_c": 22.6, "humidity_pct": 44, "air_quality_index": 37}, {"minute": 35, "temperature_c": 22.5, "humidity_pct": 43, "air_quality_index": 35},
+    {"minute": 40, "temperature_c": 22.3, "humidity_pct": 42, "air_quality_index": 33}
+  ]
+}

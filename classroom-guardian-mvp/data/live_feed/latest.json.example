@@ -1,0 +1,7 @@
+{
+  "occurred_at": "2026-04-19T10:15:00",
+  "temperature_c": 23.4,
+  "humidity_pct": 44,
+  "air_quality_index": 38,
+  "source": "local-stub"
+}

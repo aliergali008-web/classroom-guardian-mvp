@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.page_title_dashboard }}{% endblock %}
+{% block content %}
+<div class="shell">
+  <header class="hero-header">
+    <div>
+      <div class="eyebrow">{{ ui.hero_eyebrow }}</div>
+      <h1>{{ ui.hero_title }}</h1>
+      <p class="hero-copy">{{ ui.hero_copy }}</p>
+    </div>
+    <div class="hero-actions">
+      <a class="button secondary" href="/report">{{ ui.hero_open_report }}</a>
+      <a class="button ghost" href="/report/export/txt">{{ ui.hero_export_txt }}</a>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden" aria-live="polite"></div>
+
+  <section id="qr-network-hint" class="card network-hint hidden" aria-live="polite">
+    <div class="network-hint-title">{{ ui.qr_network_hint_title }}</div>
+    <p id="qr-network-hint-text" class="network-hint-body"></p>
+  </section>
+
+  <section class="status-banner card" id="status-banner">
+    <div class="status-badge" id="status-banner-badge">{{ ui.status_good }}</div>
+    <div>
+      <h2 id="status-banner-title">—</h2>
+      <p id="status-banner-detail">—</p>
+    </div>
+  </section>
+
+  <section class="dashboard-grid">
+    <div class="card control-card">
+      <div class="card-header">
+        <div>
+          <div class="card-kicker">{{ ui.control_kicker }}</div>
+          <h2>{{ ui.control_title }}</h2>
+        </div>
+      </div>
+      <form id="start-session-form" class="stacked-form">
+        <div class="form-grid">
+          <label>
+            <span>{{ ui.label_session_name }}</span>
+            <input name="session_name" type="text" value="{{ ui.demo_session_name }}" maxlength="80" />
+          </label>
+          <label>
+            <span>{{ ui.label_mode }}</span>
+            <select name="mode" id="mode-select">
+              <option value="replay" selected>{{ ui.mode_replay }}</option>
+              <option value="live">{{ ui.mode_live }}</option>
+            </select>
+          </label>
+          <label>
+            <span>{{ ui.label_replay_scenario }}</span>
+            <select name="scenario_id" id="scenario-select">
+              {% for scenario in scenarios %}
+              <option value="{{ scenario.id }}">{{ scenario.label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>
+            <span>{{ ui.label_late_after }}</span>
+            <input name="late_after_minutes" type="number" min="1" max="60" value="10" />
+          </label>
+        </div>
+        <label>
+          <span>{{ ui.label_teacher_note }}</span>
+          <textarea name="teacher_note" rows="2" placeholder="{{ ui.placeholder_teacher_note }}"></textarea>
+        </label>
+        <div class="scenario-note" id="scenario-note"></div>
+        <div class="action-row">
+          <button class="button" type="submit">{{ ui.btn_start_session }}</button>
+          <button class="button secondary" type="button" id="end-session-btn">{{ ui.btn_end_session }}</button>
+          <button class="button ghost" type="button" id="reset-session-btn">{{ ui.btn_reset }}</button>
+        </div>
+        <p class="micro-copy">{{ ui.micro_replay_mode }}</p>
+      </form>
+    </div>
+
+    <div class="card metrics-card">
+      <div class="card-header compact">
+        <div>
+          <div class="card-kicker">{{ ui.metrics_kicker }}</div>
+          <h2 id="session-title">{{ ui.metrics_title_idle }}</h2>
+        </div>
+        <div class="session-pill" id="session-pill">{{ ui.metrics_pill_idle }}</div>
+      </div>
+      <div class="session-meta" id="session-meta"></div>
+      <div class="metric-grid">
+        <div class="metric-tile accent"><span>{{ ui.metric_attendance_rate }}</span><strong id="metric-rate">0%</strong></div>
+        <div class="metric-tile"><span>{{ ui.metric_present }}</span><strong id="metric-present">0</strong></div>
+        <div class="metric-tile"><span>{{ ui.metric_late }}</span><strong id="metric-late">0</strong></div>
+        <div class="metric-tile"><span>{{ ui.metric_absent }}</span><strong id="metric-absent">0</strong></div>
+      </div>
+      <div class="mini-report" id="mini-report-copy"></div>
+    </div>
+  </section>
+
+  <section class="main-grid">
+    <div class="card qr-card">
+      <div class="card-header compact">
+        <div><div class="card-kicker">{{ ui.qr_kicker }}</div><h2>{{ ui.qr_title }}</h2></div>
+        <div class="qr-refresh" id="qr-refresh">—</div>
+      </div>
+      <div class="qr-layout">
+        <div class="qr-frame"><img id="qr-image" alt="{{ ui.qr_title }}" /></div>
+        <div class="qr-copy">
+          <p class="subtle" id="qr-help">{{ ui.qr_help_idle }}</p>
+          <div class="link-box" id="checkin-link-box">{{ ui.checkin_link_idle }}</div>
+          <div class="code-row">
+            <div><span class="code-label">{{ ui.label_session_code }}</span><strong id="session-code">—</strong></div>
+            <button class="button ghost small" type="button" id="copy-link-btn">{{ ui.btn_copy_link }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card env-card">
+      <div class="card-header compact">
+        <div><div class="card-kicker">{{ ui.env_kicker }}</div><h2>{{ ui.env_title }}</h2></div>
+        <a class="button ghost small" href="/report">{{ ui.env_full_report }}</a>
+      </div>
+      <div class="env-metrics">
+        <div class="env-tile"><span>{{ ui.env_temperature }}</span><strong id="env-temp">—</strong></div>
+        <div class="env-tile"><span>{{ ui.env_humidity }}</span><strong id="env-humidity">—</strong></div>
+        <div class="env-tile"><span>{{ ui.env_air_quality }}</span><strong id="env-air">—</strong></div>
+      </div>
+      <div class="chart-stack">
+        <div><div class="chart-label">{{ ui.chart_temp_trend }}</div><svg id="temp-chart" class="sparkline" viewBox="0 0 340 110" preserveAspectRatio="none"></svg></div>
+        <div><div class="chart-label">{{ ui.chart_air_trend }}</div><svg id="air-chart" class="sparkline" viewBox="0 0 340 110" preserveAspectRatio="none"></svg></div>
+      </div>
+      <div><div class="chart-label">{{ ui.chart_recent_alerts }}</div><div id="alert-list" class="alert-list"></div></div>
+      <p class="micro-copy">{{ ui.micro_env_honest }}</p>
+    </div>
+  </section>
+
+  <section class="card table-card">
+    <div class="card-header compact">
+      <div><div class="card-kicker">{{ ui.roster_kicker }}</div><h2>{{ ui.roster_title }}</h2></div>
+      <div class="legend-row"><span class="badge good">{{ ui.legend_present }}</span><span class="badge watch">{{ ui.legend_late }}</span><span class="badge poor">{{ ui.legend_absent }}</span><span class="badge neutral">{{ ui.legend_pending }}</span></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{{ ui.th_student }}</th><th>{{ ui.th_id }}</th><th>{{ ui.th_status }}</th><th>{{ ui.th_first_seen }}</th><th>{{ ui.th_correction }}</th><th>{{ ui.th_simulate_scan }}</th></tr></thead>
+        <tbody id="roster-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="report-grid">
+    <div class="card report-card">
+      <div class="card-header compact"><div><div class="card-kicker">{{ ui.report_preview_kicker }}</div><h2>{{ ui.report_preview_title }}</h2></div><a class="button secondary small" href="/report">{{ ui.report_open_printable }}</a></div>
+      <p class="report-summary" id="report-summary"></p>
+      <div class="callout" id="recommendation-callout"></div>
+      <div class="report-lists">
+        <div><h3>{{ ui.report_late_heading }}</h3><ul id="late-list" class="name-list"></ul></div>
+        <div><h3>{{ ui.report_absent_heading }}</h3><ul id="absent-list" class="name-list"></ul></div>
+      </div>
+    </div>
+    <div class="card notes-card">
+      <div class="card-header compact"><div><div class="card-kicker">{{ ui.notes_kicker }}</div><h2>{{ ui.notes_title }}</h2></div></div>
+      <ul class="bullet-list" id="report-notes"></ul>
+    </div>
+  </section>
+</div>
+<script id="initial-state" type="application/json">{{ initial_state_json | safe }}</script>
+{% endblock %}

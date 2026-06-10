@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Classroom Guardian MVP{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="lang-bar">
+      <div class="lang-bar-inner shell">
+        <span class="lang-bar-label">{{ ui.lang_interface }}</span>
+        <nav class="lang-pills" aria-label="{{ ui.lang_interface }}">
+          <a href="/locale/en?next={{ request.url.path | pathquote }}" class="lang-pill{% if locale == 'en' %} active{% endif %}">{{ ui.lang_en }}</a>
+          <a href="/locale/ru?next={{ request.url.path | pathquote }}" class="lang-pill{% if locale == 'ru' %} active{% endif %}">{{ ui.lang_ru }}</a>
+          <a href="/locale/kk?next={{ request.url.path | pathquote }}" class="lang-pill{% if locale == 'kk' %} active{% endif %}">{{ ui.lang_kk }}</a>
+        </nav>
+      </div>
+    </div>
+    {% block content %}{% endblock %}
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

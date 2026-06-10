@@ -1,0 +1,25 @@
+{
+  "id": "normal-class",
+  "label": "Normal class",
+  "description": "Most students check in quickly and classroom comfort stays stable throughout the lesson.",
+  "session_name": "Алматы • 9A Physics",
+  "classroom_label": "Almaty School Demo • Room 203",
+  "duration_minutes": 40,
+  "replay_seconds_per_minute": 1.5,
+  "attendance_events": [
+    {"minute": 1, "student_id": "9A-001"}, {"minute": 1, "student_id": "9A-002"}, {"minute": 2, "student_id": "9A-003"}, {"minute": 2, "student_id": "9A-004"},
+    {"minute": 3, "student_id": "9A-005"}, {"minute": 3, "student_id": "9A-006"}, {"minute": 4, "student_id": "9A-007"}, {"minute": 4, "student_id": "9A-008"},
+    {"minute": 5, "student_id": "9A-009"}, {"minute": 5, "student_id": "9A-010"}, {"minute": 6, "student_id": "9A-011"}, {"minute": 7, "student_id": "9A-012"}
+  ],
+  "environment": [
+    {"minute": 0, "temperature_c": 22.1, "humidity_pct": 41, "air_quality_index": 28},
+    {"minute": 5, "temperature_c": 22.3, "humidity_pct": 42, "air_quality_index": 30},
+    {"minute": 10, "temperature_c": 22.5, "humidity_pct": 42, "air_quality_index": 31},
+    {"minute": 15, "temperature_c": 22.4, "humidity_pct": 43, "air_quality_index": 33},
+    {"minute": 20, "temperature_c": 22.6, "humidity_pct": 43, "air_quality_index": 34},
+    {"minute": 25, "temperature_c": 22.7, "humidity_pct": 44, "air_quality_index": 35},
+    {"minute": 30, "temperature_c": 22.6, "humidity_pct": 44, "air_quality_index": 34},
+    {"minute": 35, "temperature_c": 22.4, "humidity_pct": 43, "air_quality_index": 33},
+    {"minute": 40, "temperature_c": 22.2, "humidity_pct": 42, "air_quality_index": 31}
+  ]
+}

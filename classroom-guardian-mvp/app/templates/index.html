@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Classroom Guardian Dashboard{% endblock %}
+{% block content %}
+<div class="shell">
+  <header class="hero-header">
+    <div>
+      <div class="eyebrow">Offline-first classroom dashboard • Almaty-ready MVP</div>
+      <h1>Classroom Guardian</h1>
+      <p class="hero-copy">Automatic QR attendance, comfort monitoring, and one clear teacher report. Simulation and live mode run inside the same app.</p>
+    </div>
+    <div class="hero-actions">
+      <a class="button secondary" href="/report">Open report</a>
+      <a class="button ghost" href="/report/export/txt">Export TXT</a>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden" aria-live="polite"></div>
+
+  <section class="status-banner card" id="status-banner">
+    <div class="status-badge" id="status-banner-badge">Ready</div>
+    <div>
+      <h2 id="status-banner-title">Ready for the next class</h2>
+      <p id="status-banner-detail">Start a session to begin attendance and environment tracking.</p>
+    </div>
+  </section>
+
+  <section class="dashboard-grid">
+    <div class="card control-card">
+      <div class="card-header">
+        <div>
+          <div class="card-kicker">Teacher control</div>
+          <h2>Start or manage a class session</h2>
+        </div>
+      </div>
+      <form id="start-session-form" class="stacked-form">
+        <div class="form-grid">
+          <label>
+            <span>Session name</span>
+            <input name="session_name" type="text" value="Алматы • 9A Science" maxlength="80" />
+          </label>
+          <label>
+            <span>Mode</span>
+            <select name="mode" id="mode-select">
+              <option value="replay" selected>Replay / simulation</option>
+              <option value="live">Live sensor mode</option>
+            </select>
+          </label>
+          <label>
+            <span>Replay scenario</span>
+            <select name="scenario_id" id="scenario-select">
+              {% for scenario in scenarios %}
+              <option value="{{ scenario.id }}">{{ scenario.label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>
+            <span>Late after (minutes)</span>
+            <input name="late_after_minutes" type="number" min="1" max="60" value="10" />
+          </label>
+        </div>
+        <label>
+          <span>Teacher note for the report</span>
+          <textarea name="teacher_note" rows="2" placeholder="Optional note for judges or teacher remarks."></textarea>
+        </label>
+        <div class="scenario-note" id="scenario-note"></div>
+        <div class="action-row">
+          <button class="button" type="submit">Start session</button>
+          <button class="button secondary" type="button" id="end-session-btn">End session</button>
+          <button class="button ghost" type="button" id="reset-session-btn">Reset</button>
+        </div>
+        <p class="micro-copy">Replay mode is demo-safe and auto-replays attendance plus classroom conditions. Live mode uses the same dashboard and can accept a local sensor bridge later via one endpoint.</p>
+      </form>
+    </div>
+
+    <div class="card metrics-card">
+      <div class="card-header compact">
+        <div>
+          <div class="card-kicker">At a glance</div>
+          <h2 id="session-title">No active session</h2>
+        </div>
+        <div class="session-pill" id="session-pill">Idle</div>
+      </div>
+      <div class="session-meta" id="session-meta"></div>
+      <div class="metric-grid">
+        <div class="metric-tile accent"><span>Attendance rate</span><strong id="metric-rate">0%</strong></div>
+        <div class="metric-tile"><span>Present</span><strong id="metric-present">0</strong></div>
+        <div class="metric-tile"><span>Late</span><strong id="metric-late">0</strong></div>
+        <div class="metric-tile"><span>Absent</span><strong id="metric-absent">0</strong></div>
+      </div>
+      <div class="mini-report" id="mini-report-copy"></div>
+    </div>
+  </section>
+
+  <section class="main-grid">
+    <div class="card qr-card">
+      <div class="card-header compact">
+        <div><div class="card-kicker">Automatic attendance</div><h2>Dynamic QR check-in</h2></div>
+        <div class="qr-refresh" id="qr-refresh">—</div>
+      </div>
+      <div class="qr-layout">
+        <div class="qr-frame"><img id="qr-image" alt="Session QR code" /></div>
+        <div class="qr-copy">
+          <p class="subtle" id="qr-help">Start a session to generate a rotating QR token. Duplicate scans are ignored and old tokens stop working after the session ends.</p>
+          <div class="link-box" id="checkin-link-box">No active check-in link yet.</div>
+          <div class="code-row">
+            <div><span class="code-label">Session code</span><strong id="session-code">—</strong></div>
+            <button class="button ghost small" type="button" id="copy-link-btn">Copy link</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card env-card">
+      <div class="card-header compact">
+        <div><div class="card-kicker">Comfort monitoring</div><h2>Environment panel</h2></div>
+        <a class="button ghost small" href="/report">Full report</a>
+      </div>
+      <div class="env-metrics">
+        <div class="env-tile"><span>Temperature</span><strong id="env-temp">—</strong></div>
+        <div class="env-tile"><span>Humidity</span><strong id="env-humidity">—</strong></div>
+        <div class="env-tile"><span>Air quality index</span><strong id="env-air">—</strong></div>
+      </div>
+      <div class="chart-stack">
+        <div><div class="chart-label">Temperature trend</div><svg id="temp-chart" class="sparkline" viewBox="0 0 340 110" preserveAspectRatio="none"></svg></div>
+        <div><div class="chart-label">Air-quality trend</div><svg id="air-chart" class="sparkline" viewBox="0 0 340 110" preserveAspectRatio="none"></svg></div>
+      </div>
+      <div><div class="chart-label">Recent alerts</div><div id="alert-list" class="alert-list"></div></div>
+      <p class="micro-copy">Honest wording: this MVP uses an air-quality / IAQ-style trend. It does not claim direct CO₂ measurement unless real hardware provides it.</p>
+    </div>
+  </section>
+
+  <section class="card table-card">
+    <div class="card-header compact">
+      <div><div class="card-kicker">Roster view</div><h2>Attendance with teacher override</h2></div>
+      <div class="legend-row"><span class="badge good">Present</span><span class="badge watch">Late</span><span class="badge poor">Absent</span><span class="badge neutral">Pending</span></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>ID</th><th>Status</th><th>First seen</th><th>Correction</th><th>Simulate scan</th></tr></thead>
+        <tbody id="roster-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="report-grid">
+    <div class="card report-card">
+      <div class="card-header compact"><div><div class="card-kicker">Final report preview</div><h2>Judge-friendly summary</h2></div><a class="button secondary small" href="/report">Open printable view</a></div>
+      <p class="report-summary" id="report-summary"></p>
+      <div class="callout" id="recommendation-callout"></div>
+      <div class="report-lists">
+        <div><h3>Late students</h3><ul id="late-list" class="name-list"></ul></div>
+        <div><h3>Absent students</h3><ul id="absent-list" class="name-list"></ul></div>
+      </div>
+    </div>
+    <div class="card notes-card">
+      <div class="card-header compact"><div><div class="card-kicker">Operational notes</div><h2>What the dashboard is proving</h2></div></div>
+      <ul class="bullet-list" id="report-notes"></ul>
+    </div>
+  </section>
+</div>
+<script id="initial-state" type="application/json">{{ initial_state_json | safe }}</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.page_title_checkin }}{% endblock %}
+{% block content %}
+<div class="simple-shell">
+  <div class="card checkin-card">
+    <div class="eyebrow">{{ ui.checkin_eyebrow }}</div>
+    <h1>{{ ui.checkin_title }}</h1>
+    <p class="hero-copy">{{ ui.checkin_copy }}</p>
+    {% if session %}
+    <div class="inline-meta">
+      <span class="badge neutral">{{ session.session_name }}</span>
+      <span class="badge neutral">{{ session.classroom_label }}</span>
+      <span class="badge neutral">{% if session.mode == 'replay' %}{{ ui.mode_replay }}{% elif session.mode == 'live' %}{{ ui.mode_live }}{% else %}{{ session.mode }}{% endif %}</span>
+    </div>
+    {% endif %}
+    {% if result %}
+    <section class="status-banner card {{ 'status-success' if result.ok else 'status-error' }}">
+      <div class="status-badge">{{ ui.checkin_recorded if result.ok else ui.checkin_not_recorded }}</div>
+      <div><h2>{{ result.message }}</h2></div>
+    </section>
+    {% endif %}
+    <form method="post" action="/student-checkin" class="stacked-form compact-form">
+      <input type="hidden" name="sid" value="{{ sid }}" />
+      <input type="hidden" name="token" value="{{ token }}" />
+      <label><span>{{ ui.label_student_id }}</span><input name="student_id" type="text" value="{{ student_id }}" placeholder="{{ ui.placeholder_student_id }}" autocomplete="off" required /></label>
+      <button class="button" type="submit">{{ ui.btn_check_in }}</button>
+    </form>
+    <p class="micro-copy">{{ ui.checkin_micro }}</p>
+    <div class="hero-actions left"><a class="button ghost" href="/">{{ ui.checkin_back_teacher }}</a></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Student Check-In{% endblock %}
+{% block content %}
+<div class="simple-shell">
+  <div class="card checkin-card">
+    <div class="eyebrow">Student check-in</div>
+    <h1>Classroom Guardian</h1>
+    <p class="hero-copy">Enter your student ID to record attendance for the active classroom session.</p>
+    {% if session %}
+    <div class="inline-meta">
+      <span class="badge neutral">{{ session.session_name }}</span>
+      <span class="badge neutral">{{ session.classroom_label }}</span>
+      <span class="badge neutral">{{ session.mode|capitalize }} mode</span>
+    </div>
+    {% endif %}
+    {% if result %}
+    <section class="status-banner card {{ 'status-success' if result.ok else 'status-error' }}">
+      <div class="status-badge">{{ 'Recorded' if result.ok else 'Not recorded' }}</div>
+      <div><h2>{{ result.message }}</h2></div>
+    </section>
+    {% endif %}
+    <form method="post" action="/student-checkin" class="stacked-form compact-form">
+      <input type="hidden" name="sid" value="{{ sid }}" />
+      <input type="hidden" name="token" value="{{ token }}" />
+      <label><span>Student ID</span><input name="student_id" type="text" value="{{ student_id }}" placeholder="Example: 9A-001" autocomplete="off" required /></label>
+      <button class="button" type="submit">Check in</button>
+    </form>
+    <p class="micro-copy">Unknown IDs, duplicate scans, expired QR tokens, and scans after session end are rejected or handled safely.</p>
+    <div class="hero-actions left"><a class="button ghost" href="/">Back to teacher dashboard</a></div>
+  </div>
+</div>
+{% endblock %}

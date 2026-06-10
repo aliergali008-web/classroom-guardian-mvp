@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.page_title_report }}{% endblock %}
+{% block content %}
+<div class="shell report-shell">
+  <header class="hero-header report-header">
+    <div>
+      <div class="eyebrow">{{ ui.report_eyebrow }}</div>
+      <h1>{{ report.session_name or ui.report_no_session }}</h1>
+      <p class="hero-copy">{{ ui.report_hero_copy }}</p>
+    </div>
+    <div class="hero-actions">
+      <a class="button secondary" href="/">{{ ui.report_back_dashboard }}</a>
+      <a class="button ghost" href="/report/export/txt">{{ ui.hero_export_txt }}</a>
+      <button class="button" type="button" onclick="window.print()">{{ ui.report_print }}</button>
+    </div>
+  </header>
+  <section class="report-top-grid">
+    <div class="card report-hero-card">
+      <div class="card-kicker">{{ ui.report_session_overview }}</div>
+      <h2>{{ report.session_name or ui.report_no_session }}</h2>
+      <div class="inline-meta wrap">
+        <span class="badge neutral">{{ report.classroom_label or '—' }}</span>
+        <span class="badge neutral">{% if report.mode == 'replay' %}{{ ui.report_mode_replay }}{% elif report.mode == 'live' %}{{ ui.report_mode_live }}{% else %}{{ report.mode|capitalize if report.mode else '—' }}{% endif %}</span>
+        <span class="badge neutral">{{ ui.report_started }} {{ report.started_clock or '—' }}</span>
+        <span class="badge neutral">{{ ui.report_ended }} {{ report.ended_clock or '—' }}</span>
+      </div>
+      <p class="report-summary">{{ report.comfort_summary }}</p>
+      <div class="callout">{{ ui.recommendation_prefix }} {{ report.recommendation }}</div>
+      {% if report.teacher_note %}<div class="note-box">{{ ui.report_teacher_note }} {{ report.teacher_note }}</div>{% endif %}
+    </div>
+    <div class="card metric-pack">
+      <div class="metric-grid large">
+        <div class="metric-tile accent"><span>{{ ui.metric_attendance_rate }}</span><strong>{{ report.attendance_rate }}%</strong></div>
+        <div class="metric-tile"><span>{{ ui.metric_present }}</span><strong>{{ report.counts.present }}</strong></div>
+        <div class="metric-tile"><span>{{ ui.metric_late }}</span><strong>{{ report.counts.late }}</strong></div>
+        <div class="metric-tile"><span>{{ ui.metric_absent }}</span><strong>{{ report.counts.absent }}</strong></div>
+      </div>
+      <div class="mini-report"><strong>{{ ui.report_worst_period_label }}</strong> {{ report.worst_period }}</div>
+    </div>
+  </section>
+  <section class="main-grid report-main-grid">
+    <div class="card env-card">
+      <div class="card-header compact"><div><div class="card-kicker">{{ ui.report_viz_kicker }}</div><h2>{{ ui.report_comfort_trend }}</h2></div></div>
+      <div class="chart-stack report-chart-stack">
+        <div><div class="chart-label">{{ ui.report_chart_temp }}</div><svg id="report-temp-chart" class="sparkline large" viewBox="0 0 620 180" preserveAspectRatio="none"></svg></div>
+        <div><div class="chart-label">{{ ui.report_chart_air }}</div><svg id="report-air-chart" class="sparkline large" viewBox="0 0 620 180" preserveAspectRatio="none"></svg></div>
+      </div>
+    </div>
+    <div class="card notes-card">
+      <div class="card-header compact"><div><div class="card-kicker">{{ ui.report_lists_kicker }}</div><h2>{{ ui.report_exceptions_title }}</h2></div></div>
+      <div class="report-lists report-lists-tight">
+        <div><h3>{{ ui.report_late_heading }}</h3><ul class="name-list">{% if report.late_students %}{% for student in report.late_students %}<li>{{ student.full_name }} <span class="list-meta">{{ student.first_checkin_at }}</span></li>{% endfor %}{% else %}<li>{{ ui.report_list_no_late }}</li>{% endif %}</ul></div>
+        <div><h3>{{ ui.report_absent_heading }}</h3><ul class="name-list">{% if report.absent_students %}{% for student in report.absent_students %}<li>{{ student.full_name }}</li>{% endfor %}{% else %}<li>{{ ui.report_list_no_absent }}</li>{% endif %}</ul></div>
+      </div>
+      <div><h3>{{ ui.report_notes_heading }}</h3><ul class="bullet-list">{% for note in report.notes %}<li>{{ note }}</li>{% else %}<li>{{ ui.report_no_extra_notes }}</li>{% endfor %}</ul></div>
+    </div>
+  </section>
+  <section class="card table-card">
+    <div class="card-header compact"><div><div class="card-kicker">{{ ui.report_alerts_kicker }}</div><h2>{{ ui.report_alerts_title }}</h2></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{{ ui.th_time }}</th><th>{{ ui.th_level }}</th><th>{{ ui.th_headline }}</th><th>{{ ui.th_detail }}</th></tr></thead>
+        <tbody>
+          {% if report.alert_timeline %}
+            {% for alert in report.alert_timeline %}
+            <tr><td>{{ alert.label }}</td><td><span class="badge {{ alert.level }}">{{ alert.level }}</span></td><td>{{ alert.headline }}</td><td>{{ alert.detail }}</td></tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="4">{{ ui.report_no_alerts_row }}</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<script id="report-data" type="application/json">{{ report_json | safe }}</script>
+<script id="report-ui" type="application/json">{{ report_ui_json | safe }}</script>
+{% endblock %}
